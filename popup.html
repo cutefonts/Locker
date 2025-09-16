@@ -49,18 +49,16 @@
                     <h2><i class="fas fa-key"></i> Forgot Password</h2>
                 </div>
                 <div class="modal-body">
-                    <div class="forgot-password-container">
+                    <div class="password-container">
                         <div class="password-icon">
                             <i class="fas fa-envelope"></i>
                         </div>
                         <p class="password-description">Enter your email address to receive password reset instructions</p>
                         <form id="forgotPasswordForm">
                             <div class="form-group">
-                                <label for="resetEmail">Email Address</label>
                                 <input type="email" id="resetEmail" placeholder="Enter your email address" required>
                             </div>
                             <div class="form-group">
-                                <label for="securityQuestion">Security Question</label>
                                 <select id="securityQuestion" required>
                                     <option value="">Select a security question</option>
                                     <option value="pet">What was the name of your first pet?</option>
@@ -71,18 +69,17 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="securityAnswer">Security Answer</label>
                                 <input type="text" id="securityAnswer" placeholder="Enter your answer" required>
+                            </div>
+                            <div class="password-actions">
+                                <button type="button" class="btn-secondary" id="cancelForgotPassword">Cancel</button>
+                                <button type="submit" class="btn-primary" id="sendResetEmail">
+                                    <i class="fas fa-paper-plane"></i>
+                                    Send Reset Email
+                                </button>
                             </div>
                         </form>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn-secondary" id="cancelForgotPassword">Cancel</button>
-                    <button class="btn-primary" id="sendResetEmail">
-                        <i class="fas fa-paper-plane"></i>
-                        Send Reset Email
-                    </button>
                 </div>
             </div>
         </div>
@@ -94,7 +91,7 @@
                     <h2><i class="fas fa-envelope-open"></i> Check Your Email</h2>
                 </div>
                 <div class="modal-body">
-                    <div class="email-verification-container">
+                    <div class="password-container">
                         <div class="password-icon">
                             <i class="fas fa-envelope-open"></i>
                         </div>
@@ -102,7 +99,6 @@
                         <p class="email-address" id="sentEmailAddress"></p>
                         <form id="emailVerificationForm">
                             <div class="form-group">
-                                <label for="verificationCode">Verification Code</label>
                                 <input type="text" id="verificationCode" placeholder="Enter 6-digit code" maxlength="6" required>
                             </div>
                             <div class="verification-actions">
@@ -115,15 +111,15 @@
                                     Change Email
                                 </button>
                             </div>
+                            <div class="password-actions">
+                                <button type="button" class="btn-secondary" id="cancelVerification">Cancel</button>
+                                <button type="submit" class="btn-primary" id="verifyCode">
+                                    <i class="fas fa-check"></i>
+                                    Verify Code
+                                </button>
+                            </div>
                         </form>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn-secondary" id="cancelVerification">Cancel</button>
-                    <button class="btn-primary" id="verifyCode">
-                        <i class="fas fa-check"></i>
-                        Verify Code
-                    </button>
                 </div>
             </div>
         </div>
@@ -135,21 +131,19 @@
                     <h2><i class="fas fa-key"></i> Reset Password</h2>
                 </div>
                 <div class="modal-body">
-                    <div class="reset-password-container">
+                    <div class="password-container">
                         <div class="password-icon">
                             <i class="fas fa-lock"></i>
                         </div>
                         <p class="password-description">Create a new password for your account</p>
                         <form id="resetPasswordForm">
                             <div class="form-group">
-                                <label for="newPasswordReset">New Password</label>
                                 <input type="password" id="newPasswordReset" placeholder="Enter new password" required>
                                 <button type="button" class="btn-toggle-password" id="toggleNewPasswordReset">
                                     <i class="fas fa-eye"></i>
                                 </button>
                             </div>
                             <div class="form-group">
-                                <label for="confirmPasswordReset">Confirm New Password</label>
                                 <input type="password" id="confirmPasswordReset" placeholder="Confirm new password" required>
                                 <button type="button" class="btn-toggle-password" id="toggleConfirmPasswordReset">
                                     <i class="fas fa-eye"></i>
@@ -161,15 +155,15 @@
                                 </div>
                                 <span class="strength-text" id="strengthTextReset">Password strength</span>
                             </div>
+                            <div class="password-actions">
+                                <button type="button" class="btn-secondary" id="cancelResetPassword">Cancel</button>
+                                <button type="submit" class="btn-primary" id="saveNewPassword">
+                                    <i class="fas fa-save"></i>
+                                    Save New Password
+                                </button>
+                            </div>
                         </form>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn-secondary" id="cancelResetPassword">Cancel</button>
-                    <button class="btn-primary" id="saveNewPassword">
-                        <i class="fas fa-save"></i>
-                        Save New Password
-                    </button>
                 </div>
             </div>
         </div>
@@ -181,32 +175,28 @@
                     <h2><i class="fas fa-key"></i> Set Password</h2>
                 </div>
                 <div class="modal-body">
-                    <div class="password-setup">
+                    <div class="password-container">
                         <div class="password-icon">
                             <i class="fas fa-lock"></i>
                         </div>
                         <p class="password-description">Create a password to protect your bookmarks</p>
                         <form id="setPasswordForm">
                             <div class="form-group">
-                                <label for="newPassword">New Password</label>
                                 <input type="password" id="newPassword" placeholder="Enter new password" required>
                                 <button type="button" class="btn-toggle-password" id="toggleNewPassword">
                                     <i class="fas fa-eye"></i>
                                 </button>
                             </div>
                             <div class="form-group">
-                                <label for="confirmPassword">Confirm Password</label>
                                 <input type="password" id="confirmPassword" placeholder="Confirm password" required>
                                 <button type="button" class="btn-toggle-password" id="toggleConfirmPassword">
                                     <i class="fas fa-eye"></i>
                                 </button>
                             </div>
                             <div class="form-group">
-                                <label for="userEmail">Email Address (for password recovery)</label>
                                 <input type="email" id="userEmail" placeholder="Enter your email address" required>
                             </div>
                             <div class="form-group">
-                                <label for="securityQuestionSetup">Security Question</label>
                                 <select id="securityQuestionSetup" required>
                                     <option value="">Select a security question</option>
                                     <option value="pet">What was the name of your first pet?</option>
@@ -217,7 +207,6 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="securityAnswerSetup">Security Answer</label>
                                 <input type="text" id="securityAnswerSetup" placeholder="Enter your answer" required>
                             </div>
                             <div class="password-strength" id="passwordStrength">
@@ -226,20 +215,15 @@
                                 </div>
                                 <span class="strength-text" id="strengthText">Password strength</span>
                             </div>
-                            <div class="password-center-toggle">
-                                <button type="button" class="btn-toggle-password" id="togglePasswordCenter" title="Show/Hide both password fields">
-                                    <i class="fas fa-eye"></i>
+                            <div class="password-actions">
+                                <button type="button" class="btn-secondary" id="cancelSetPassword">Cancel</button>
+                                <button type="submit" class="btn-primary" id="savePassword">
+                                    <i class="fas fa-save"></i>
+                                    Set Password
                                 </button>
                             </div>
                         </form>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn-secondary" id="cancelSetPassword">Cancel</button>
-                    <button class="btn-primary" id="savePassword">
-                        <i class="fas fa-save"></i>
-                        Set Password
-                    </button>
                 </div>
             </div>
         </div>
@@ -251,27 +235,39 @@
                     <h2><i class="fas fa-key"></i> Change Password</h2>
                 </div>
                 <div class="modal-body">
-                    <form id="changePasswordForm">
-                        <div class="form-group">
-                            <label for="currentPassword">Current Password</label>
-                            <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                    <div class="password-container">
+                        <div class="password-icon">
+                            <i class="fas fa-key"></i>
                         </div>
-                        <div class="form-group">
-                            <label for="newPasswordChange">New Password</label>
-                            <input type="password" id="newPasswordChange" placeholder="Enter new password" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="confirmPasswordChange">Confirm New Password</label>
-                            <input type="password" id="confirmPasswordChange" placeholder="Confirm new password" required>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn-secondary" id="cancelChangePassword">Cancel</button>
-                    <button class="btn-primary" id="saveChangePassword">
-                        <i class="fas fa-save"></i>
-                        Change Password
-                    </button>
+                        <p class="password-description">Enter your current password and create a new one</p>
+                        <form id="changePasswordForm">
+                            <div class="form-group">
+                                <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleCurrentPassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="newPasswordChange" placeholder="Enter new password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleNewPasswordChange">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="confirmPasswordChange" placeholder="Confirm new password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleConfirmPasswordChange">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-actions">
+                                <button type="button" class="btn-secondary" id="cancelChangePassword">Cancel</button>
+                                <button type="submit" class="btn-primary" id="saveChangePassword">
+                                    <i class="fas fa-save"></i>
+                                    Change Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -283,31 +279,37 @@
                     <h2><i class="fas fa-user-shield"></i> Account</h2>
                 </div>
                 <div class="modal-body">
-                    <form id="authForm">
-                        <div class="form-group">
-                            <label for="authEmail">Email</label>
-                            <input type="email" id="authEmail" placeholder="you@example.com" required>
+                    <div class="password-container">
+                        <div class="password-icon">
+                            <i class="fas fa-user-shield"></i>
                         </div>
-                        <div class="form-group">
-                            <label for="authPassword">Password</label>
-                            <input type="password" id="authPassword" placeholder="Password" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="authCreate">
-                                <span class="checkmark"></span>
-                                Create new account
-                            </label>
-                        </div>
-                    </form>
-                    <div id="authInfo" class="text-muted" style="font-size: 0.8rem;">Use your email and a password to sign up or sign in.</div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn-secondary" id="cancelAuth">Cancel</button>
-                    <button class="btn-primary" id="submitAuth">
-                        <i class="fas fa-right-to-bracket"></i>
-                        Continue
-                    </button>
+                        <p class="password-description">Use your email and a password to sign up or sign in</p>
+                        <form id="authForm">
+                            <div class="form-group">
+                                <input type="email" id="authEmail" placeholder="you@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="authPassword" placeholder="Password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleAuthPassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="authCreate">
+                                    <span class="checkmark"></span>
+                                    Create new account
+                                </label>
+                            </div>
+                            <div class="password-actions">
+                                <button type="button" class="btn-secondary" id="cancelAuth">Cancel</button>
+                                <button type="submit" class="btn-primary" id="submitAuth">
+                                    <i class="fas fa-right-to-bracket"></i>
+                                    Continue
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -321,24 +323,33 @@
                         <h2><i class="fas fa-user-shield"></i> Account</h2>
                     </div>
                     <div class="modal-body">
-                        <form id="authForm">
-                            <div class="form-group">
-                                <label for="authEmail">Email</label>
-                                <input type="email" id="authEmail" placeholder="you@example.com" required>
+                        <div class="password-container">
+                            <div class="password-icon">
+                                <i class="fas fa-user-shield"></i>
                             </div>
-                            <div class="form-group">
-                                <label for="authPassword">Password</label>
-                                <input type="password" id="authPassword" placeholder="Password" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="checkbox-label">
-                                    <input type="checkbox" id="authCreate">
-                                    <span class="checkmark"></span>
-                                    Create new account
-                                </label>
-                            </div>
-                        </form>
-                        <div id="authInfo" class="text-muted" style="font-size: 0.8rem;">Use your email and a password to sign up or sign in.</div>
+                            <p class="password-description">Use your email and a password to sign up or sign in</p>
+                            <form id="authForm">
+                                <div class="form-group">
+                                    <input type="email" id="authEmail" placeholder="you@example.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="password" id="authPassword" placeholder="Password" required>
+                                    <button type="button" class="btn-toggle-password" id="toggleAuthPasswordInner">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="authCreate">
+                                        <span class="checkmark"></span>
+                                        Create new account
+                                    </label>
+                                </div>
+                                <div class="form-group" style="margin: 0;">
+                                    <input type="text" id="authCode" placeholder="Enter 6-digit code (if received)" maxlength="6">
+                                </div>
+                            </form>
+                        </div>
                     </div>
                     <div class="modal-footer" style="flex-direction: column; gap: 0.5rem; align-items: stretch;">
                         <div style="display:flex; gap:0.5rem; width: 100%;">
@@ -346,9 +357,6 @@
                             <button class="btn-secondary" id="sendEmailCodeBtn" title="Send 6-digit code to email" style="flex:1;">
                                 Send code
                             </button>
-                        </div>
-                        <div class="form-group" style="margin: 0;">
-                            <input type="text" id="authCode" placeholder="Enter 6-digit code (if received)" maxlength="6">
                         </div>
                         <div style="display:flex; gap:0.5rem; width: 100%; justify-content: flex-end;">
                             <button class="btn-secondary" id="verifyEmailCodeBtn" title="Verify 6-digit code">Verify code</button>
