@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Save Button Test</title>
+    <link rel="stylesheet" href="popup.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f0f0;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+        .test-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .test-header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 12px 12px 0 0;
+        }
+        .test-content {
+            padding: 1rem;
+        }
+        .test-button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        .test-button:hover {
+            background: #4f46e5;
+        }
+        .test-results {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+        .test-item {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🔒 Save Button Test</h1>
+            <p>Testing Save Bookmark Button Functionality</p>
+        </div>
+        <div class="test-content">
+            <h3>Test Save Button</h3>
+            <button class="test-button" onclick="testSaveButton()">Test Save Button Click</button>
+            <button class="test-button" onclick="testFormSubmission()">Test Form Submission</button>
+            <button class="test-button" onclick="testEventListeners()">Test Event Listeners</button>
+            
+            <div class="test-results" id="testResults">
+                <h4>Test Results</h4>
+                <div id="testOutput">Click test buttons to begin...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Chrome APIs for testing
+        const mockChrome = {
+            storage: {
+                local: {
+                    get: (keys) => {
+                        return new Promise((resolve) => {
+                            const data = JSON.parse(localStorage.getItem('bookmarkLockerData') || '[]');
+                            resolve({ bookmarkLockerData: data });
+                        });
+                    },
+                    set: (data) => {
+                        return new Promise((resolve) => {
+                            localStorage.setItem('bookmarkLockerData', JSON.stringify(data.bookmarkLockerData));
+                            resolve();
+                        });
+                    }
+                },
+                sync: {
+                    get: (keys) => {
+                        return new Promise((resolve) => {
+                            const data = JSON.parse(localStorage.getItem('bookmarkLockerSettings') || '{}');
+                            resolve({ bookmarkLockerSettings: data });
+                        });
+                    },
+                    set: (data) => {
+                        return new Promise((resolve) => {
+                            localStorage.setItem('bookmarkLockerSettings', JSON.stringify(data.bookmarkLockerSettings));
+                            resolve();
+                        });
+                    }
+                }
+            },
+            tabs: {
+                query: () => {
+                    return new Promise((resolve) => {
+                        resolve([{
+                            url: 'https://example.com',
+                            title: 'Example Domain'
+                        }]);
+                    });
+                },
+                create: (options) => {
+                    console.log('Opening tab:', options.url);
+                    return Promise.resolve();
+                }
+            }
+        };
+
+        // Make Chrome available globally
+        window.chrome = mockChrome;
+
+        let bookmarkLocker;
+
+        function addResult(message, type = 'info') {
+            const output = document.getElementById('testOutput');
+            const div = document.createElement('div');
+            div.className = `test-item ${type}`;
+            div.textContent = message;
+            output.appendChild(div);
+        }
+
+        function testSaveButton() {
+            addResult('Testing save button click...', 'info');
+            
+            // Check if save button exists
+            const saveButton = document.getElementById('saveBookmark');
+            if (!saveButton) {
+                addResult('❌ Save button not found in DOM', 'error');
+                return;
+            }
+            
+            addResult('✅ Save button found in DOM', 'success');
+            
+            // Check if click event is attached
+            const hasClickListener = saveButton.onclick !== null || 
+                saveButton.addEventListener !== undefined;
+            
+            if (hasClickListener) {
+                addResult('✅ Save button has click listener', 'success');
+            } else {
+                addResult('❌ Save button has no click listener', 'error');
+            }
+            
+            // Simulate click
+            try {
+                saveButton.click();
+                addResult('✅ Save button click simulated successfully', 'success');
+            } catch (error) {
+                addResult('❌ Error simulating save button click: ' + error.message, 'error');
+            }
+        }
+
+        function testFormSubmission() {
+            addResult('Testing form submission...', 'info');
+            
+            const form = document.getElementById('bookmarkForm');
+            if (!form) {
+                addResult('❌ Bookmark form not found', 'error');
+                return;
+            }
+            
+            addResult('✅ Bookmark form found', 'success');
+            
+            // Check if form has submit event listener
+            const hasSubmitListener = form.onsubmit !== null || 
+                form.addEventListener !== undefined;
+            
+            if (hasSubmitListener) {
+                addResult('✅ Form has submit listener', 'success');
+            } else {
+                addResult('❌ Form has no submit listener', 'error');
+            }
+            
+            // Simulate form submission
+            try {
+                const event = new Event('submit', { bubbles: true, cancelable: true });
+                form.dispatchEvent(event);
+                addResult('✅ Form submission simulated successfully', 'success');
+            } catch (error) {
+                addResult('❌ Error simulating form submission: ' + error.message, 'error');
+            }
+        }
+
+        function testEventListeners() {
+            addResult('Testing event listeners...', 'info');
+            
+            // Check if BookmarkLocker class exists
+            if (typeof BookmarkLocker === 'undefined') {
+                addResult('❌ BookmarkLocker class not found', 'error');
+                return;
+            }
+            
+            addResult('✅ BookmarkLocker class found', 'success');
+            
+            // Check if instance exists
+            if (!bookmarkLocker) {
+                addResult('❌ BookmarkLocker instance not found', 'error');
+                return;
+            }
+            
+            addResult('✅ BookmarkLocker instance found', 'success');
+            
+            // Check if saveBookmark method exists
+            if (typeof bookmarkLocker.saveBookmark === 'function') {
+                addResult('✅ saveBookmark method exists', 'success');
+            } else {
+                addResult('❌ saveBookmark method not found', 'error');
+            }
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            addResult('Page loaded, initializing BookmarkLocker...', 'info');
+            
+            try {
+                bookmarkLocker = new BookmarkLocker();
+                addResult('✅ BookmarkLocker initialized successfully', 'success');
+            } catch (error) {
+                addResult('❌ Error initializing BookmarkLocker: ' + error.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

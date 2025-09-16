@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Recovery Test</title>
+    <link rel="stylesheet" href="popup.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f0f0;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .test-header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 12px 12px 0 0;
+        }
+        .test-content {
+            padding: 1rem;
+        }
+        .test-button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        .test-button:hover {
+            background: #4f46e5;
+        }
+        .test-results {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+        .test-item {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+        .demo-section {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        .demo-section h4 {
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+        }
+        .demo-section p {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+        .demo-button {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        .demo-button:hover {
+            background: #7c3aed;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>📧 Email Recovery Test</h1>
+            <p>Testing Email Password Recovery Functionality</p>
+        </div>
+        <div class="test-content">
+            <h3>Test Email Recovery Features</h3>
+            <button class="test-button" onclick="testEmailValidation()">Test Email Validation</button>
+            <button class="test-button" onclick="testSecurityQuestions()">Test Security Questions</button>
+            <button class="test-button" onclick="testEmailSending()">Test Email Sending</button>
+            <button class="test-button" onclick="testVerificationCode()">Test Verification Code</button>
+            <button class="test-button" onclick="testPasswordReset()">Test Password Reset</button>
+            <button class="test-button" onclick="testCompleteFlow()">Test Complete Flow</button>
+            
+            <div class="demo-section">
+                <h4>🎯 Demo: Try the Email Recovery Flow</h4>
+                <p>This simulates the complete email recovery process. Click the buttons below to test each step:</p>
+                <button class="demo-button" onclick="demoForgotPassword()">1. Forgot Password</button>
+                <button class="demo-button" onclick="demoEmailVerification()">2. Email Verification</button>
+                <button class="demo-button" onclick="demoPasswordReset()">3. Password Reset</button>
+                <button class="demo-button" onclick="demoComplete()">4. Complete Flow</button>
+            </div>
+            
+            <div class="test-results" id="testResults">
+                <h4>Test Results</h4>
+                <div id="testOutput">Click test buttons to begin...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Chrome APIs for testing
+        const mockChrome = {
+            storage: {
+                local: {
+                    get: (keys) => {
+                        return new Promise((resolve) => {
+                            const data = JSON.parse(localStorage.getItem('bookmarkLockerData') || '[]');
+                            const password = localStorage.getItem('bookmarkPassword');
+                            const verificationCode = localStorage.getItem('verificationCode');
+                            const verificationEmail = localStorage.getItem('verificationEmail');
+                            const verificationTime = localStorage.getItem('verificationTime');
+                            const userEmail = localStorage.getItem('userEmail');
+                            const securityQuestion = localStorage.getItem('securityQuestion');
+                            const securityAnswer = localStorage.getItem('securityAnswer');
+                            
+                            resolve({ 
+                                bookmarkLockerData: data,
+                                bookmarkPassword: password,
+                                verificationCode: verificationCode,
+                                verificationEmail: verificationEmail,
+                                verificationTime: verificationTime,
+                                userEmail: userEmail,
+                                securityQuestion: securityQuestion,
+                                securityAnswer: securityAnswer
+                            });
+                        });
+                    },
+                    set: (data) => {
+                        return new Promise((resolve) => {
+                            if (data.bookmarkLockerData) {
+                                localStorage.setItem('bookmarkLockerData', JSON.stringify(data.bookmarkLockerData));
+                            }
+                            if (data.bookmarkPassword) {
+                                localStorage.setItem('bookmarkPassword', data.bookmarkPassword);
+                            }
+                            if (data.verificationCode) {
+                                localStorage.setItem('verificationCode', data.verificationCode);
+                            }
+                            if (data.verificationEmail) {
+                                localStorage.setItem('verificationEmail', data.verificationEmail);
+                            }
+                            if (data.verificationTime) {
+                                localStorage.setItem('verificationTime', data.verificationTime);
+                            }
+                            if (data.userEmail) {
+                                localStorage.setItem('userEmail', data.userEmail);
+                            }
+                            if (data.securityQuestion) {
+                                localStorage.setItem('securityQuestion', data.securityQuestion);
+                            }
+                            if (data.securityAnswer) {
+                                localStorage.setItem('securityAnswer', data.securityAnswer);
+                            }
+                            resolve();
+                        });
+                    },
+                    remove: (keys) => {
+                        return new Promise((resolve) => {
+                            keys.forEach(key => {
+                                localStorage.removeItem(key);
+                            });
+                            resolve();
+                        });
+                    },
+                    clear: () => {
+                        return new Promise((resolve) => {
+                            localStorage.clear();
+                            resolve();
+                        });
+                    }
+                },
+                sync: {
+                    get: (keys) => {
+                        return new Promise((resolve) => {
+                            const data = JSON.parse(localStorage.getItem('bookmarkLockerSettings') || '{}');
+                            resolve({ bookmarkLockerSettings: data });
+                        });
+                    },
+                    set: (data) => {
+                        return new Promise((resolve) => {
+                            localStorage.setItem('bookmarkLockerSettings', JSON.stringify(data.bookmarkLockerSettings));
+                            resolve();
+                        });
+                    },
+                    clear: () => {
+                        return new Promise((resolve) => {
+                            localStorage.removeItem('bookmarkLockerSettings');
+                            resolve();
+                        });
+                    }
+                }
+            },
+            tabs: {
+                query: () => {
+                    return new Promise((resolve) => {
+                        resolve([{
+                            url: 'https://example.com',
+                            title: 'Example Domain'
+                        }]);
+                    });
+                },
+                create: (options) => {
+                    console.log('Opening tab:', options.url);
+                    return Promise.resolve();
+                }
+            }
+        };
+
+        // Make Chrome available globally
+        window.chrome = mockChrome;
+
+        let bookmarkLocker;
+
+        function addResult(message, type = 'info') {
+            const output = document.getElementById('testOutput');
+            const div = document.createElement('div');
+            div.className = `test-item ${type}`;
+            div.textContent = message;
+            output.appendChild(div);
+        }
+
+        function testEmailValidation() {
+            addResult('Testing email validation...', 'info');
+            
+            if (!bookmarkLocker) {
+                addResult('❌ BookmarkLocker not initialized', 'error');
+                return;
+            }
+            
+            const testEmails = [
+                { email: 'test@example.com', expected: true },
+                { email: 'user.name@domain.co.uk', expected: true },
+                { email: 'invalid-email', expected: false },
+                { email: '@domain.com', expected: false },
+                { email: 'user@', expected: false },
+                { email: 'user@domain', expected: false }
+            ];
+            
+            testEmails.forEach(({ email, expected }) => {
+                const isValid = bookmarkLocker.isValidEmail(email);
+                if (isValid === expected) {
+                    addResult(`✅ Email "${email}" validation: ${isValid}`, 'success');
+                } else {
+                    addResult(`❌ Email "${email}" expected ${expected}, got ${isValid}`, 'error');
+                }
+            });
+        }
+
+        function testSecurityQuestions() {
+            addResult('Testing security questions...', 'info');
+            
+            if (!bookmarkLocker) {
+                addResult('❌ BookmarkLocker not initialized', 'error');
+                return;
+            }
+            
+            // Test security question storage
+            const testQuestion = 'pet';
+            const testAnswer = 'Fluffy';
+            
+            bookmarkLocker.storeUserInfo('test@example.com', testQuestion, testAnswer)
+                .then(success => {
+                    if (success) {
+                        addResult('✅ Security question stored successfully', 'success');
+                        
+                        // Test security answer verification
+                        return bookmarkLocker.verifySecurityAnswer(testQuestion, testAnswer);
+                    } else {
+                        addResult('❌ Failed to store security question', 'error');
+                        return false;
+                    }
+                })
+                .then(isValid => {
+                    if (isValid) {
+                        addResult('✅ Security answer verification works', 'success');
+                    } else {
+                        addResult('❌ Security answer verification failed', 'error');
+                    }
+                })
+                .catch(error => {
+                    addResult('❌ Error testing security questions: ' + error.message, 'error');
+                });
+        }
+
+        function testEmailSending() {
+            addResult('Testing email sending...', 'info');
+            
+            if (!bookmarkLocker) {
+                addResult('❌ BookmarkLocker not initialized', 'error');
+                return;
+            }
+            
+            const testEmail = 'test@example.com';
+            
+            bookmarkLocker.sendVerificationEmail(testEmail)
+                .then(success => {
+                    if (success) {
+                        addResult('✅ Email sending simulation works', 'success');
+                        addResult('📧 Check console for verification code', 'info');
+                    } else {
+                        addResult('❌ Email sending failed', 'error');
+                    }
+                })
+                .catch(error => {
+                    addResult('❌ Error testing email sending: ' + error.message, 'error');
+                });
+        }
+
+        function testVerificationCode() {
+            addResult('Testing verification code...', 'info');
+            
+            if (!bookmarkLocker) {
+                addResult('❌ BookmarkLocker not initialized', 'error');
+                return;
+            }
+            
+            // First send a verification email
+            const testEmail = 'test@example.com';
+            
+            bookmarkLocker.sendVerificationEmail(testEmail)
+                .then(success => {
+                    if (success) {
+                        addResult('✅ Verification email sent', 'success');
+                        
+                        // Get the verification code from storage
+                        return chrome.storage.local.get(['verificationCode']);
+                    } else {
+                        addResult('❌ Failed to send verification email', 'error');
+                        return null;
+                    }
+                })
+                .then(result => {
+                    if (result && result.verificationCode) {
+                        const code = result.verificationCode;
+                        addResult(`📧 Verification code: ${code}`, 'info');
+                        
+                        // Test verification
+                        return bookmarkLocker.verifyEmailCode(code);
+                    } else {
+                        addResult('❌ No verification code found', 'error');
+                        return null;
+                    }
+                })
+                .then(result => {
+                    if (result && result.success) {
+                        addResult('✅ Verification code verification works', 'success');
+                    } else if (result) {
+                        addResult('❌ Verification code verification failed: ' + result.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    addResult('❌ Error testing verification code: ' + error.message, 'error');
+                });
+        }
+
+        function testPasswordReset() {
+            addResult('Testing password reset...', 'info');
+            
+            if (!bookmarkLocker) {
+                addResult('❌ BookmarkLocker not initialized', 'error');
+                return;
+            }
+            
+            const newPassword = 'newpassword123';
+            
+            bookmarkLocker.storePassword(newPassword)
+                .then(success => {
+                    if (success) {
+                        addResult('✅ Password reset works', 'success');
+                    } else {
+                        addResult('❌ Password reset failed', 'error');
+                    }
+                })
+                .catch(error => {
+                    addResult('❌ Error testing password reset: ' + error.message, 'error');
+                });
+        }
+
+        function testCompleteFlow() {
+            addResult('Testing complete email recovery flow...', 'info');
+            
+            if (!bookmarkLocker) {
+                addResult('❌ BookmarkLocker not initialized', 'error');
+                return;
+            }
+            
+            const testEmail = 'test@example.com';
+            const testQuestion = 'pet';
+            const testAnswer = 'Fluffy';
+            const newPassword = 'newpassword123';
+            
+            // Step 1: Store user info
+            bookmarkLocker.storeUserInfo(testEmail, testQuestion, testAnswer)
+                .then(success => {
+                    if (success) {
+                        addResult('✅ Step 1: User info stored', 'success');
+                        
+                        // Step 2: Send verification email
+                        return bookmarkLocker.sendVerificationEmail(testEmail);
+                    } else {
+                        addResult('❌ Step 1: Failed to store user info', 'error');
+                        return false;
+                    }
+                })
+                .then(success => {
+                    if (success) {
+                        addResult('✅ Step 2: Verification email sent', 'success');
+                        
+                        // Step 3: Get verification code
+                        return chrome.storage.local.get(['verificationCode']);
+                    } else {
+                        addResult('❌ Step 2: Failed to send verification email', 'error');
+                        return null;
+                    }
+                })
+                .then(result => {
+                    if (result && result.verificationCode) {
+                        const code = result.verificationCode;
+                        addResult(`📧 Step 3: Verification code: ${code}`, 'info');
+                        
+                        // Step 4: Verify code
+                        return bookmarkLocker.verifyEmailCode(code);
+                    } else {
+                        addResult('❌ Step 3: No verification code found', 'error');
+                        return null;
+                    }
+                })
+                .then(result => {
+                    if (result && result.success) {
+                        addResult('✅ Step 4: Code verified successfully', 'success');
+                        
+                        // Step 5: Reset password
+                        return bookmarkLocker.storePassword(newPassword);
+                    } else if (result) {
+                        addResult('❌ Step 4: Code verification failed: ' + result.message, 'error');
+                        return false;
+                    } else {
+                        return false;
+                    }
+                })
+                .then(success => {
+                    if (success) {
+                        addResult('✅ Step 5: Password reset successfully', 'success');
+                        addResult('🎉 Complete email recovery flow works!', 'success');
+                    } else {
+                        addResult('❌ Step 5: Password reset failed', 'error');
+                    }
+                })
+                .catch(error => {
+                    addResult('❌ Error in complete flow: ' + error.message, 'error');
+                });
+        }
+
+        // Demo functions
+        function demoForgotPassword() {
+            addResult('🎯 Demo: Forgot Password Flow', 'info');
+            addResult('1. User enters email: test@example.com', 'info');
+            addResult('2. User selects security question: What was the name of your first pet?', 'info');
+            addResult('3. User enters answer: Fluffy', 'info');
+            addResult('4. System verifies security answer', 'info');
+            addResult('5. System sends verification email', 'info');
+            addResult('✅ Forgot password step completed!', 'success');
+        }
+
+        function demoEmailVerification() {
+            addResult('🎯 Demo: Email Verification Flow', 'info');
+            addResult('1. User receives email with 6-digit code', 'info');
+            addResult('2. User enters code: 123456', 'info');
+            addResult('3. System verifies code is valid and not expired', 'info');
+            addResult('4. System allows password reset', 'info');
+            addResult('✅ Email verification step completed!', 'success');
+        }
+
+        function demoPasswordReset() {
+            addResult('🎯 Demo: Password Reset Flow', 'info');
+            addResult('1. User enters new password', 'info');
+            addResult('2. User confirms new password', 'info');
+            addResult('3. System validates password strength', 'info');
+            addResult('4. System saves new password', 'info');
+            addResult('5. User can now login with new password', 'info');
+            addResult('✅ Password reset step completed!', 'success');
+        }
+
+        function demoComplete() {
+            addResult('🎯 Demo: Complete Email Recovery Flow', 'info');
+            addResult('1. User clicks "Forgot Password?"', 'info');
+            addResult('2. User enters email and security answer', 'info');
+            addResult('3. System sends verification email', 'info');
+            addResult('4. User enters verification code', 'info');
+            addResult('5. User creates new password', 'info');
+            addResult('6. User can now access their bookmarks', 'info');
+            addResult('🎉 Complete email recovery flow demonstrated!', 'success');
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            addResult('Page loaded, initializing BookmarkLocker...', 'info');
+            
+            try {
+                bookmarkLocker = new BookmarkLocker();
+                addResult('✅ BookmarkLocker initialized successfully', 'success');
+            } catch (error) {
+                addResult('❌ Error initializing BookmarkLocker: ' + error.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

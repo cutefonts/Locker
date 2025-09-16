@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookmark Locker - Functionality Test</title>
+    <link rel="stylesheet" href="popup.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f0f0;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+        .test-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .test-header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 12px 12px 0 0;
+        }
+        .test-content {
+            padding: 1rem;
+        }
+        .test-button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        .test-button:hover {
+            background: #4f46e5;
+        }
+        .test-results {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+        .test-item {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .bookmark-test {
+            margin: 1rem 0;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🔒 Bookmark Locker Test</h1>
+            <p>Testing Bookmarking Functionality</p>
+        </div>
+        <div class="test-content">
+            <h3>Test Bookmarking Features</h3>
+            
+            <div class="bookmark-test">
+                <h4>1. Add Bookmark Test</h4>
+                <button class="test-button" onclick="testAddBookmark()">Test Add Bookmark</button>
+                <div id="addResult"></div>
+            </div>
+            
+            <div class="bookmark-test">
+                <h4>2. Search Test</h4>
+                <input type="text" id="searchTest" placeholder="Search bookmarks..." style="width: 100%; padding: 0.5rem; margin: 0.5rem 0;">
+                <button class="test-button" onclick="testSearch()">Test Search</button>
+                <div id="searchResult"></div>
+            </div>
+            
+            <div class="bookmark-test">
+                <h4>3. Filter Test</h4>
+                <button class="test-button" onclick="testFilter('all')">All Bookmarks</button>
+                <button class="test-button" onclick="testFilter('favorites')">Favorites</button>
+                <button class="test-button" onclick="testFilter('recent')">Recent</button>
+                <div id="filterResult"></div>
+            </div>
+            
+            <div class="bookmark-test">
+                <h4>4. Edit Bookmark Test</h4>
+                <button class="test-button" onclick="testEditBookmark()">Test Edit</button>
+                <div id="editResult"></div>
+            </div>
+            
+            <div class="bookmark-test">
+                <h4>5. Delete Bookmark Test</h4>
+                <button class="test-button" onclick="testDeleteBookmark()">Test Delete</button>
+                <div id="deleteResult"></div>
+            </div>
+            
+            <div class="test-results" id="testResults">
+                <h4>Test Results</h4>
+                <div id="testOutput">Click test buttons to begin...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Chrome APIs for testing
+        const mockChrome = {
+            storage: {
+                local: {
+                    get: (keys) => {
+                        return new Promise((resolve) => {
+                            const data = JSON.parse(localStorage.getItem('bookmarkLockerData') || '[]');
+                            resolve({ bookmarkLockerData: data });
+                        });
+                    },
+                    set: (data) => {
+                        return new Promise((resolve) => {
+                            localStorage.setItem('bookmarkLockerData', JSON.stringify(data.bookmarkLockerData));
+                            resolve();
+                        });
+                    }
+                },
+                sync: {
+                    get: (keys) => {
+                        return new Promise((resolve) => {
+                            const data = JSON.parse(localStorage.getItem('bookmarkLockerSettings') || '{}');
+                            resolve({ bookmarkLockerSettings: data });
+                        });
+                    },
+                    set: (data) => {
+                        return new Promise((resolve) => {
+                            localStorage.setItem('bookmarkLockerSettings', JSON.stringify(data.bookmarkLockerSettings));
+                            resolve();
+                        });
+                    }
+                }
+            },
+            tabs: {
+                query: () => {
+                    return new Promise((resolve) => {
+                        resolve([{
+                            url: 'https://example.com',
+                            title: 'Example Domain'
+                        }]);
+                    });
+                },
+                create: (options) => {
+                    console.log('Opening tab:', options.url);
+                    return Promise.resolve();
+                }
+            }
+        };
+
+        // Make Chrome available globally
+        window.chrome = mockChrome;
+
+        let testBookmarks = [];
+
+        // Initialize test data
+        async function initializeTestData() {
+            const testData = [
+                {
+                    id: '1',
+                    title: 'Google Search',
+                    url: 'https://google.com',
+                    description: 'The world\'s most popular search engine',
+                    favorite: true,
+                    encrypted: false,
+                    dateAdded: new Date().toISOString(),
+                    tags: ['search', 'google']
+                },
+                {
+                    id: '2',
+                    title: 'GitHub',
+                    url: 'https://github.com',
+                    description: 'Code hosting platform',
+                    favorite: false,
+                    encrypted: true,
+                    dateAdded: new Date().toISOString(),
+                    tags: ['development', 'git']
+                },
+                {
+                    id: '3',
+                    title: 'Stack Overflow',
+                    url: 'https://stackoverflow.com',
+                    description: 'Programming Q&A',
+                    favorite: true,
+                    encrypted: false,
+                    dateAdded: new Date().toISOString(),
+                    tags: ['programming', 'help']
+                }
+            ];
+            
+            await chrome.storage.local.set({ bookmarkLockerData: testData });
+            testBookmarks = testData;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const output = document.getElementById('testOutput');
+            output.innerHTML = `
+                <div class="test-item">
+                    <strong>Total Bookmarks:</strong> ${testBookmarks.length}
+                </div>
+                <div class="test-item">
+                    <strong>Favorites:</strong> ${testBookmarks.filter(b => b.favorite).length}
+                </div>
+                <div class="test-item">
+                    <strong>Encrypted:</strong> ${testBookmarks.filter(b => b.encrypted).length}
+                </div>
+            `;
+        }
+
+        async function testAddBookmark() {
+            const resultDiv = document.getElementById('addResult');
+            try {
+                const newBookmark = {
+                    id: Date.now().toString(),
+                    title: 'Test Bookmark ' + Date.now(),
+                    url: 'https://test' + Date.now() + '.com',
+                    description: 'This is a test bookmark',
+                    favorite: false,
+                    encrypted: false,
+                    dateAdded: new Date().toISOString(),
+                    tags: ['test']
+                };
+                
+                testBookmarks.unshift(newBookmark);
+                await chrome.storage.local.set({ bookmarkLockerData: testBookmarks });
+                
+                resultDiv.innerHTML = '<div class="test-item success">✅ Bookmark added successfully!</div>';
+                updateDisplay();
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="test-item error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testSearch() {
+            const resultDiv = document.getElementById('searchResult');
+            const searchTerm = document.getElementById('searchTest').value.toLowerCase();
+            
+            try {
+                const results = testBookmarks.filter(bookmark => 
+                    bookmark.title.toLowerCase().includes(searchTerm) ||
+                    bookmark.url.toLowerCase().includes(searchTerm) ||
+                    (bookmark.description && bookmark.description.toLowerCase().includes(searchTerm))
+                );
+                
+                resultDiv.innerHTML = `<div class="test-item success">✅ Found ${results.length} bookmarks matching "${searchTerm}"</div>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="test-item error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        function testFilter(filter) {
+            const resultDiv = document.getElementById('filterResult');
+            
+            try {
+                let results = [];
+                switch (filter) {
+                    case 'all':
+                        results = testBookmarks;
+                        break;
+                    case 'favorites':
+                        results = testBookmarks.filter(b => b.favorite);
+                        break;
+                    case 'recent':
+                        const oneWeekAgo = new Date();
+                        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+                        results = testBookmarks.filter(b => new Date(b.dateAdded) > oneWeekAgo);
+                        break;
+                }
+                
+                resultDiv.innerHTML = `<div class="test-item success">✅ Filter "${filter}": ${results.length} bookmarks</div>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="test-item error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testEditBookmark() {
+            const resultDiv = document.getElementById('editResult');
+            
+            try {
+                if (testBookmarks.length > 0) {
+                    const bookmark = testBookmarks[0];
+                    bookmark.title = 'Updated: ' + bookmark.title;
+                    bookmark.favorite = !bookmark.favorite;
+                    
+                    await chrome.storage.local.set({ bookmarkLockerData: testBookmarks });
+                    
+                    resultDiv.innerHTML = '<div class="test-item success">✅ Bookmark updated successfully!</div>';
+                    updateDisplay();
+                } else {
+                    resultDiv.innerHTML = '<div class="test-item warning">⚠️ No bookmarks to edit</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="test-item error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testDeleteBookmark() {
+            const resultDiv = document.getElementById('deleteResult');
+            
+            try {
+                if (testBookmarks.length > 0) {
+                    testBookmarks.pop(); // Remove last bookmark
+                    await chrome.storage.local.set({ bookmarkLockerData: testBookmarks });
+                    
+                    resultDiv.innerHTML = '<div class="test-item success">✅ Bookmark deleted successfully!</div>';
+                    updateDisplay();
+                } else {
+                    resultDiv.innerHTML = '<div class="test-item warning">⚠️ No bookmarks to delete</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="test-item error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            initializeTestData();
+        });
+    </script>
+</body>
+</html>

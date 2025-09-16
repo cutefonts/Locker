@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Bookmark Locker</title>
+    <link rel="stylesheet" href="popup.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Password Protection Modal -->
+        <div class="modal" id="passwordModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-lock"></i> Enter Password</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="password-container">
+                        <div class="password-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <p class="password-description">Enter your password to access your private bookmarks</p>
+                        <form id="passwordForm">
+                            <div class="form-group">
+                                <input type="password" id="passwordInput" placeholder="Enter password" required>
+                                <button type="button" class="btn-toggle-password" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-actions">
+                                <button type="button" class="btn-secondary" id="forgotPassword">Forgot Password?</button>
+                                <button type="submit" class="btn-primary" id="submitPassword">
+                                    <i class="fas fa-unlock"></i>
+                                    Unlock
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forgot Password Modal -->
+        <div class="modal" id="forgotPasswordModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-key"></i> Forgot Password</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="forgot-password-container">
+                        <div class="password-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <p class="password-description">Enter your email address to receive password reset instructions</p>
+                        <form id="forgotPasswordForm">
+                            <div class="form-group">
+                                <label for="resetEmail">Email Address</label>
+                                <input type="email" id="resetEmail" placeholder="Enter your email address" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="securityQuestion">Security Question</label>
+                                <select id="securityQuestion" required>
+                                    <option value="">Select a security question</option>
+                                    <option value="pet">What was the name of your first pet?</option>
+                                    <option value="school">What was the name of your first school?</option>
+                                    <option value="city">What city were you born in?</option>
+                                    <option value="mother">What is your mother's maiden name?</option>
+                                    <option value="nickname">What was your childhood nickname?</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="securityAnswer">Security Answer</label>
+                                <input type="text" id="securityAnswer" placeholder="Enter your answer" required>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelForgotPassword">Cancel</button>
+                    <button class="btn-primary" id="sendResetEmail">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Reset Email
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Verification Modal -->
+        <div class="modal" id="emailVerificationModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-envelope-open"></i> Check Your Email</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="email-verification-container">
+                        <div class="password-icon">
+                            <i class="fas fa-envelope-open"></i>
+                        </div>
+                        <p class="password-description">We've sent a verification code to your email address</p>
+                        <p class="email-address" id="sentEmailAddress"></p>
+                        <form id="emailVerificationForm">
+                            <div class="form-group">
+                                <label for="verificationCode">Verification Code</label>
+                                <input type="text" id="verificationCode" placeholder="Enter 6-digit code" maxlength="6" required>
+                            </div>
+                            <div class="verification-actions">
+                                <button type="button" class="btn-secondary" id="resendCode">
+                                    <i class="fas fa-redo"></i>
+                                    Resend Code
+                                </button>
+                                <button type="button" class="btn-secondary" id="changeEmail">
+                                    <i class="fas fa-edit"></i>
+                                    Change Email
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelVerification">Cancel</button>
+                    <button class="btn-primary" id="verifyCode">
+                        <i class="fas fa-check"></i>
+                        Verify Code
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Password Modal -->
+        <div class="modal" id="resetPasswordModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-key"></i> Reset Password</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="reset-password-container">
+                        <div class="password-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <p class="password-description">Create a new password for your account</p>
+                        <form id="resetPasswordForm">
+                            <div class="form-group">
+                                <label for="newPasswordReset">New Password</label>
+                                <input type="password" id="newPasswordReset" placeholder="Enter new password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleNewPasswordReset">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmPasswordReset">Confirm New Password</label>
+                                <input type="password" id="confirmPasswordReset" placeholder="Confirm new password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleConfirmPasswordReset">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength" id="passwordStrengthReset">
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="strengthFillReset"></div>
+                                </div>
+                                <span class="strength-text" id="strengthTextReset">Password strength</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelResetPassword">Cancel</button>
+                    <button class="btn-primary" id="saveNewPassword">
+                        <i class="fas fa-save"></i>
+                        Save New Password
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Set Password Modal -->
+        <div class="modal" id="setPasswordModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-key"></i> Set Password</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="password-setup">
+                        <div class="password-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <p class="password-description">Create a password to protect your bookmarks</p>
+                        <form id="setPasswordForm">
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" placeholder="Enter new password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleNewPassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmPassword">Confirm Password</label>
+                                <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+                                <button type="button" class="btn-toggle-password" id="toggleConfirmPassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="userEmail">Email Address (for password recovery)</label>
+                                <input type="email" id="userEmail" placeholder="Enter your email address" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="securityQuestionSetup">Security Question</label>
+                                <select id="securityQuestionSetup" required>
+                                    <option value="">Select a security question</option>
+                                    <option value="pet">What was the name of your first pet?</option>
+                                    <option value="school">What was the name of your first school?</option>
+                                    <option value="city">What city were you born in?</option>
+                                    <option value="mother">What is your mother's maiden name?</option>
+                                    <option value="nickname">What was your childhood nickname?</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="securityAnswerSetup">Security Answer</label>
+                                <input type="text" id="securityAnswerSetup" placeholder="Enter your answer" required>
+                            </div>
+                            <div class="password-strength" id="passwordStrength">
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="strengthFill"></div>
+                                </div>
+                                <span class="strength-text" id="strengthText">Password strength</span>
+                            </div>
+                            <div class="password-center-toggle">
+                                <button type="button" class="btn-toggle-password" id="togglePasswordCenter" title="Show/Hide both password fields">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelSetPassword">Cancel</button>
+                    <button class="btn-primary" id="savePassword">
+                        <i class="fas fa-save"></i>
+                        Set Password
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password Modal -->
+        <div class="modal" id="changePasswordModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-key"></i> Change Password</h2>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm">
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPasswordChange">New Password</label>
+                            <input type="password" id="newPasswordChange" placeholder="Enter new password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPasswordChange">Confirm New Password</label>
+                            <input type="password" id="confirmPasswordChange" placeholder="Confirm new password" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelChangePassword">Cancel</button>
+                    <button class="btn-primary" id="saveChangePassword">
+                        <i class="fas fa-save"></i>
+                        Change Password
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Modal placed outside mainApp so it shows on first load -->
+        <div class="modal" id="authModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-user-shield"></i> Account</h2>
+                </div>
+                <div class="modal-body">
+                    <form id="authForm">
+                        <div class="form-group">
+                            <label for="authEmail">Email</label>
+                            <input type="email" id="authEmail" placeholder="you@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="authPassword">Password</label>
+                            <input type="password" id="authPassword" placeholder="Password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="authCreate">
+                                <span class="checkmark"></span>
+                                Create new account
+                            </label>
+                        </div>
+                    </form>
+                    <div id="authInfo" class="text-muted" style="font-size: 0.8rem;">Use your email and a password to sign up or sign in.</div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelAuth">Cancel</button>
+                    <button class="btn-primary" id="submitAuth">
+                        <i class="fas fa-right-to-bracket"></i>
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App (Hidden when password protected) -->
+        <div id="mainApp" class="hidden">
+            <!-- Auth Modal -->
+            <div class="modal" id="authModalInner">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-user-shield"></i> Account</h2>
+                    </div>
+                    <div class="modal-body">
+                        <form id="authForm">
+                            <div class="form-group">
+                                <label for="authEmail">Email</label>
+                                <input type="email" id="authEmail" placeholder="you@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="authPassword">Password</label>
+                                <input type="password" id="authPassword" placeholder="Password" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="authCreate">
+                                    <span class="checkmark"></span>
+                                    Create new account
+                                </label>
+                            </div>
+                        </form>
+                        <div id="authInfo" class="text-muted" style="font-size: 0.8rem;">Use your email and a password to sign up or sign in.</div>
+                    </div>
+                    <div class="modal-footer" style="flex-direction: column; gap: 0.5rem; align-items: stretch;">
+                        <div style="display:flex; gap:0.5rem; width: 100%;">
+                            <button class="btn-secondary" id="forgotAuthPassword" title="Send Supabase password reset email" style="flex:1;">Forgot password?</button>
+                            <button class="btn-secondary" id="sendEmailCodeBtn" title="Send 6-digit code to email" style="flex:1;">
+                                Send code
+                            </button>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <input type="text" id="authCode" placeholder="Enter 6-digit code (if received)" maxlength="6">
+                        </div>
+                        <div style="display:flex; gap:0.5rem; width: 100%; justify-content: flex-end;">
+                            <button class="btn-secondary" id="verifyEmailCodeBtn" title="Verify 6-digit code">Verify code</button>
+                            <button class="btn-secondary" id="cancelAuth">Cancel</button>
+                            <button class="btn-primary" id="submitAuth">
+                                <i class="fas fa-right-to-bracket"></i>
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-lock"></i>
+                        <h1>Private Locker</h1>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn-icon" id="changePasswordBtn" title="Change Password">
+                            <i class="fas fa-key"></i>
+                        </button>
+                        <button class="btn-icon" id="settingsBtn" title="Settings">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button class="btn-icon" id="addBookmarkBtn" title="Add Bookmark">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="btn-icon" id="lockBtn" title="Lock">
+                            <i class="fas fa-lock"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search bookmarks...">
+                    <button class="btn-clear" id="clearSearch" title="Clear search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+                <button class="tab-btn active" data-filter="all">
+                    <i class="fas fa-th-large"></i>
+                    All
+                </button>
+                <button class="tab-btn" data-filter="favorites">
+                    <i class="fas fa-star"></i>
+                    Favorites
+                </button>
+                <button class="tab-btn" data-filter="recent">
+                    <i class="fas fa-clock"></i>
+                    Recent
+                </button>
+            </div>
+
+            <!-- Bookmarks List -->
+            <div class="bookmarks-container">
+                <div class="bookmarks-list" id="bookmarksList">
+                    <!-- Bookmarks will be dynamically loaded here -->
+                </div>
+                
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fas fa-bookmark"></i>
+                    </div>
+                    <h3>No bookmarks yet</h3>
+                    <p>Add your first bookmark to get started</p>
+                    <button class="btn-primary" id="addFirstBookmark">
+                        <i class="fas fa-plus"></i>
+                        Add Bookmark
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Bookmark Modal -->
+        <div class="modal" id="addBookmarkModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add New Bookmark</h2>
+                    <button class="btn-close" id="closeModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="bookmarkForm">
+                        <div class="form-group">
+                            <label for="bookmarkTitle">Title</label>
+                            <input type="text" id="bookmarkTitle" placeholder="Enter bookmark title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookmarkUrl">URL</label>
+                            <input type="url" id="bookmarkUrl" placeholder="https://example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookmarkDescription">Description (Optional)</label>
+                            <textarea id="bookmarkDescription" placeholder="Add a description..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bookmarkFavorite">
+                                <span class="checkmark"></span>
+                                Mark as favorite
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bookmarkEncrypt">
+                                <span class="checkmark"></span>
+                                Encrypt bookmark data
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelBookmark">Cancel</button>
+                    <button class="btn-primary" id="saveBookmark">
+                        <i class="fas fa-save"></i>
+                        Save Bookmark
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div class="modal" id="settingsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="btn-close" id="closeSettingsModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-section">
+                        <h3>Security</h3>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="requirePassword">
+                                <span class="checkmark"></span>
+                                Require password to access bookmarks
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="autoLock">
+                                <span class="checkmark"></span>
+                                Auto-lock after 5 minutes of inactivity
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="autoEncrypt">
+                                <span class="checkmark"></span>
+                                Auto-encrypt all new bookmarks
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn-secondary" id="resetAllDataBtn">
+                                <i class="fas fa-rotate"></i>
+                                Reset app (clear all data)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Display</h3>
+                        <div class="form-group">
+                            <label for="bookmarksPerPage">Bookmarks per page</label>
+                            <select id="bookmarksPerPage">
+                                <option value="10">10</option>
+                                <option value="20" selected>20</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="cancelSettings">Cancel</button>
+                    <button class="btn-primary" id="saveSettings">
+                        <i class="fas fa-save"></i>
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading bookmarks...</p>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
